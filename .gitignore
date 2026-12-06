@@ -20,3 +20,7 @@ keystore.properties
 # Archivos temporales
 *.tmp
 *.log
+
+# Copias antiguas de archivos
+*.Bak
+*.bak
