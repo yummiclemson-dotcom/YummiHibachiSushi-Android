@@ -190,20 +190,26 @@ class EpsonPrinterService(context: Context) {
             var remaining = paragraph
 
             while (remaining.isNotEmpty()) {
-
                 var end = remaining.length
 
                 while (
                     end > 1 &&
-                    paint.measureText(
-                        remaining.substring(0, end)
-                    ) > maxTextWidth
+                    paint.measureText(remaining.substring(0, end)) > maxTextWidth
                 ) {
                     end--
                 }
 
-                lines.add(remaining.substring(0, end))
-                remaining = remaining.substring(end)
+                // Preferir cortar entre palabras para no dejar signos de
+                // puntuación (por ejemplo, "!") aislados en otra línea.
+                if (end < remaining.length) {
+                    val lastSpace = remaining.lastIndexOf(' ', end - 1)
+                    if (lastSpace > 0) {
+                        end = lastSpace
+                    }
+                }
+
+                lines.add(remaining.substring(0, end).trimEnd())
+                remaining = remaining.substring(end).trimStart()
             }
         }
 
