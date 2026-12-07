@@ -169,6 +169,12 @@ class EpsonPrinterService(context: Context) {
                 continue
             }
 
+            // Mantener el agradecimiento completo en una sola línea.
+            if (paragraph == "Thank You for Choosing Yummi!") {
+                lines.add(paragraph)
+                continue
+            }
+
             // Mantener las líneas divisorias en una sola línea.
             if (
                 paragraph.length > 1 &&
@@ -273,12 +279,21 @@ class EpsonPrinterService(context: Context) {
                 textStart - fontMetrics.ascent +
                         (index * LINE_HEIGHT)
 
+            val originalTextSize = paint.textSize
+            if (line == "Thank You for Choosing Yummi!") {
+                val measuredWidth = paint.measureText(line)
+                if (measuredWidth > maxTextWidth) {
+                    paint.textSize = originalTextSize * (maxTextWidth / measuredWidth)
+                }
+            }
+
             canvas.drawText(
                 line,
                 SIDE_MARGIN,
                 baseline,
                 paint
             )
+            paint.textSize = originalTextSize
         }
 
         scaledLogo.recycle()
