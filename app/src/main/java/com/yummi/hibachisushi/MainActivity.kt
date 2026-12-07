@@ -2412,13 +2412,14 @@ private fun OrderLineRow(
     onDecrement: () -> Unit,
     onIncrement: () -> Unit,
     onSaveComment: (String) -> Unit,
+    onEdit: () -> Unit,
     selectableSushi: Boolean = false,
     selected: Boolean = false,
     onSelectionChange: (Boolean) -> Unit = {}
 ) {
     var showCommentEditor by remember(line.id) { mutableStateOf(false) }
     var commentDraft by remember(line.id) { mutableStateOf(freeComment(line.instructions)) }
-    Card(Modifier.fillMaxWidth()) {
+    Card(onClick = onEdit, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (selectableSushi) Checkbox(checked = selected, onCheckedChange = onSelectionChange)
