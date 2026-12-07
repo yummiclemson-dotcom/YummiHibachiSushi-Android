@@ -109,9 +109,11 @@ interface ModifierDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveAssignment(assignment: ProductModifierAssignmentEntity)
     @Query("DELETE FROM product_modifier_assignments WHERE menu=:menu AND productName=:productName") suspend fun deleteAssignment(menu: String, productName: String)
-    @Query("SELECT * FROM quick_instructions WHERE groupId=:groupId ORDER BY text") fun observeInstructions(groupId: String): Flow<List<QuickInstructionEntity>>
+    @Query("SELECT * FROM quick_instructions WHERE groupId=:groupId ORDER BY sortOrder, rowid") fun observeInstructions(groupId: String): Flow<List<QuickInstructionEntity>>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveInstruction(instruction: QuickInstructionEntity)
     @Query("DELETE FROM quick_instructions WHERE id=:id") suspend fun deleteInstruction(id: String)
+    @Query("UPDATE quick_instructions SET sortOrder = :sortOrder WHERE id = :id")
+    suspend fun updateInstructionSortOrder(id: String, sortOrder: Int)
 }
 
 val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -148,6 +150,21 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         """)
     }
 }
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE quick_instructions ADD COLUMN sortOrder INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("""
+            UPDATE quick_instructions
+            SET sortOrder = (
+                SELECT COUNT(*) - 1
+                FROM quick_instructions AS earlier
+                WHERE earlier.groupId = quick_instructions.groupId
+                  AND earlier.rowid <= quick_instructions.rowid
+            )
+        """)
+    }
+}
+
 @Database(
     entities = [
         AccountEntity::class,
@@ -159,7 +176,7 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         QuickInstructionEntity::class,
         CatalogItemEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
