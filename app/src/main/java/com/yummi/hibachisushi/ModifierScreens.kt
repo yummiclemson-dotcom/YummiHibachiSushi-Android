@@ -809,8 +809,9 @@ fun ProductModifierDialog(
     specialEnabled: Boolean,
     initialModifiersJson: String = "[]",
     initialInstructionsText: String = "",
+    initialFreeComment: String = "",
     onDismiss: () -> Unit,
-    onAdd: (List<ChosenExtra>, String) -> Unit
+    onAdd: (List<ChosenExtra>, String, String) -> Unit
 ) {
     val quantities = remember(options, initialModifiersJson) {
         mutableStateMapOf<String, Int>().apply {
@@ -976,11 +977,29 @@ fun ProductModifierDialog(
                             value = specialText,
                             onValueChange = { specialText = it },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Comentario para cocina") },
+                            label = { Text("Detalle de instrucciones especiales") },
                             minLines = 2
                         )
                     }
                 }
+
+                HorizontalDivider()
+                var freeComment by remember(initialFreeComment) {
+                    mutableStateOf(initialFreeComment)
+                }
+                Text(
+                    "COMENTARIO PARA COCINA",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                OutlinedTextField(
+                    value = freeComment,
+                    onValueChange = { freeComment = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Escribe aquí un comentario") },
+                    placeholder = { Text("Ej. Empacar por separado...") },
+                    minLines = 2,
+                    maxLines = 4
+                )
             }
         },
         confirmButton = {
@@ -1002,7 +1021,7 @@ fun ProductModifierDialog(
                         }
                     }.joinToString("; ")
 
-                    onAdd(extras, notes)
+                    onAdd(extras, notes, freeComment.trim())
                 }
             ) {
                 Text("Agregar a la cuenta")
