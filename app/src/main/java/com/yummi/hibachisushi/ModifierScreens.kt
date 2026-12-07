@@ -804,19 +804,43 @@ fun ProductModifierDialog(
     options: List<ModifierOptionEntity>,
     quickInstructions: List<QuickInstructionEntity>,
     specialEnabled: Boolean,
+    initialModifiersJson: String = "[]",
+    initialInstructionsText: String = "",
     onDismiss: () -> Unit,
     onAdd: (List<ChosenExtra>, String) -> Unit
 ) {
-    val quantities = remember(options) {
-        mutableStateMapOf<String, Int>()
+    val quantities = remember(options, initialModifiersJson) {
+        mutableStateMapOf<String, Int>().apply {
+            runCatching {
+                val array = JSONArray(initialModifiersJson)
+                for (index in 0 until array.length()) {
+                    val item = array.getJSONObject(index)
+                    val name = item.optString("name")
+                    val quantity = item.optInt("quantity", 0)
+                    val option = options.firstOrNull { it.name.equals(name, true) }
+                    if (option != null && quantity > 0) put(option.id, quantity)
+                }
+            }
+        }
     }
 
-    val selectedInstructions = remember {
-        mutableStateListOf<String>()
+    val parsedInstructions = remember(initialInstructionsText) {
+        initialInstructionsText.split(';', '\\n').map { it.trim() }.filter { it.isNotBlank() }
+    }
+    val selectedInstructions = remember(initialInstructionsText) {
+        mutableStateListOf<String>().apply {
+            addAll(parsedInstructions.filterNot {
+                it.equals("Junto", true) || it.startsWith("Instrucciones especiales:", true)
+            })
+        }
     }
 
-    var specialSelected by remember { mutableStateOf(false) }
-    var specialText by remember { mutableStateOf("") }
+    var specialSelected by remember(initialInstructionsText) {
+        mutableStateOf(parsedInstructions.any { it.startsWith("Instrucciones especiales:", true) })
+    }
+    var specialText by remember(initialInstructionsText) {
+        mutableStateOf(parsedInstructions.firstOrNull { it.startsWith("Instrucciones especiales:", true) }?.substringAfter(':')?.trim() ?: "")
+    }
 
     val money = NumberFormat.getCurrencyInstance(Locale.US)
 
