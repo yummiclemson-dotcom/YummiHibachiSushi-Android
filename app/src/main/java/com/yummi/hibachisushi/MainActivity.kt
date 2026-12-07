@@ -2350,6 +2350,7 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
         output.append("\n$drinkCount ${if (drinkCount == 1) "Drink" else "Drinks"}\n")
     }
     output.append("\n*** END OF ORDER ***\n")
+    output.append("\nThank You for Choosing Yummi!\nWe appreciate your business!\n")
     return output.toString()
 }
 
