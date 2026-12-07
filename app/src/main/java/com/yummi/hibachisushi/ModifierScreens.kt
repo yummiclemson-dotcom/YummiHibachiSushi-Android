@@ -349,6 +349,7 @@ fun ModifierManagerScreen(
                                 val destinationInstructions =
                                     dao.observeInstructions(destinationId).first()
 
+                                var nextInstructionOrder = (destinationInstructions.maxOfOrNull { it.sortOrder } ?: -1) + 1
                                 sourceInstructions.forEach { sourceInstruction ->
                                     val alreadyExists =
                                         destinationInstructions.any {
@@ -362,7 +363,8 @@ fun ModifierManagerScreen(
                                         dao.saveInstruction(
                                             sourceInstruction.copy(
                                                 id = UUID.randomUUID().toString(),
-                                                groupId = destinationId
+                                                groupId = destinationId,
+                                                sortOrder = nextInstructionOrder++
                                             )
                                         )
                                         instructionsAdded++
@@ -586,7 +588,8 @@ fun ModifierManagerScreen(
                                     QuickInstructionEntity(
                                         id = UUID.randomUUID().toString(),
                                         groupId = selected.id,
-                                        text = quickText.trim()
+                                        text = quickText.trim(),
+                                        sortOrder = (instructions.maxOfOrNull { it.sortOrder } ?: -1) + 1
                                     )
                                 )
                                 quickText = ""
@@ -606,12 +609,36 @@ fun ModifierManagerScreen(
                 )
             }
 
-            instructions.forEach { instruction ->
+            instructions.forEachIndexed { index, instruction ->
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
+                    Column {
+                        TextButton(
+                            enabled = index > 0,
+                            onClick = {
+                                scope.launch {
+                                    val previous = instructions[index - 1]
+                                    dao.updateInstructionSortOrder(instruction.id, previous.sortOrder)
+                                    dao.updateInstructionSortOrder(previous.id, instruction.sortOrder)
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                        ) { Text("↑") }
+                        TextButton(
+                            enabled = index < instructions.lastIndex,
+                            onClick = {
+                                scope.launch {
+                                    val next = instructions[index + 1]
+                                    dao.updateInstructionSortOrder(instruction.id, next.sortOrder)
+                                    dao.updateInstructionSortOrder(next.id, instruction.sortOrder)
+                                }
+                            },
+                            contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)
+                        ) { Text("↓") }
+                    }
                     Text(
                         instruction.text,
                         modifier = Modifier.weight(1f)
