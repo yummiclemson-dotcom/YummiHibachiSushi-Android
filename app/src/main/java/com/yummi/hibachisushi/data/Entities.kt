@@ -71,5 +71,6 @@ data class QuickInstructionEntity(
     @PrimaryKey val id: String,
     val groupId: String,
     val text: String,
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    val sortOrder: Int = 0
 )
