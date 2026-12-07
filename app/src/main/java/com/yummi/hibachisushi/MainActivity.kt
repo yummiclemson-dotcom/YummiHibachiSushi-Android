@@ -2275,7 +2275,7 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
 
     val output = StringBuilder()
     fun rule() { output.append("\n-------------------------------\n") }
-    output.append("YUMI\n\n")
+    output.append("Yummi Hibachi and Sushi\n\n")
     when (account.source) {
         "TABLE" -> output.append("MESA ${account.tableNumber ?: ""}\n")
         "CALL" -> output.append("*** CALL ***\n")
