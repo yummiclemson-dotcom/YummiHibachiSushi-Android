@@ -2337,7 +2337,7 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
             quickInstructions.forEach { output.append("  - ${it.uppercase(Locale.US)}\n") }
         }
         if (specialInstructions.isNotEmpty() || freeComment.isNotBlank()) {
-            output.append("INSTRUCCIONES ESPECIALES:\n")
+            output.append("Special Instructions:\n")
             specialInstructions.forEach { output.append("  ${it.uppercase(Locale.US)}\n") }
             if (freeComment.isNotBlank()) output.append("  ${freeComment.uppercase(Locale.US)}\n")
         }
