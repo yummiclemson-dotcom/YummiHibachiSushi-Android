@@ -846,6 +846,10 @@ fun ProductModifierDialog(
         mutableStateOf(parsedInstructions.firstOrNull { it.startsWith("Instrucciones especiales:", true) }?.substringAfter(':')?.trim() ?: "")
     }
 
+    var freeComment by remember(initialFreeComment) {
+        mutableStateOf(initialFreeComment)
+    }
+
     val money = NumberFormat.getCurrencyInstance(Locale.US)
 
     AlertDialog(
@@ -984,9 +988,6 @@ fun ProductModifierDialog(
                 }
 
                 HorizontalDivider()
-                var freeComment by remember(initialFreeComment) {
-                    mutableStateOf(initialFreeComment)
-                }
                 Text(
                     "COMENTARIO PARA COCINA",
                     style = MaterialTheme.typography.titleMedium
