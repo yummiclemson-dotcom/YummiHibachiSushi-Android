@@ -326,6 +326,13 @@ fun YummiApp(database: AppDatabase) {
         }
     }
 
+    val themePreferences = remember {
+        context.getSharedPreferences("yummi_app_settings", Context.MODE_PRIVATE)
+    }
+    var darkTheme by remember {
+        mutableStateOf(themePreferences.getBoolean("dark_theme", false))
+    }
+
     var page by remember { mutableStateOf("Inicio") }
     var modifierAdminFocus by remember { mutableStateOf("EXTRAS") }
     var selectedTable by remember { mutableIntStateOf(0) }
@@ -486,10 +493,19 @@ fun YummiApp(database: AppDatabase) {
     }
 
     MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = androidx.compose.ui.graphics.Color(0xFF176B52),
-            background = androidx.compose.ui.graphics.Color(0xFFF7F8F5)
-        )
+        colorScheme = if (darkTheme) {
+            darkColorScheme(
+                primary = Color(0xFF68C5A3),
+                secondary = Color(0xFF68C5A3),
+                background = Color(0xFF101512),
+                surface = Color(0xFF171E1A)
+            )
+        } else {
+            lightColorScheme(
+                primary = Color(0xFF176B52),
+                background = Color(0xFFF7F8F5)
+            )
+        }
     ) {
         Scaffold(
             bottomBar = {
@@ -535,7 +551,7 @@ fun YummiApp(database: AppDatabase) {
                                             openAccounts.any {
                                                 it.source == "TABLE" && it.tableNumber == number
                                             }
-                                        ) Color(0xFFC62828) else Color(0xFF176B52)
+                                        ) Color(0xFFC62828) else MaterialTheme.colorScheme.primary
                                     ),
                                     onClick = {
                                         selectedTable = number
@@ -1516,7 +1532,74 @@ fun YummiApp(database: AppDatabase) {
                         Button(onClick = { modifierAdminFocus = "INDICACIONES"; page = "Modificadores" }, modifier = Modifier.fillMaxWidth().height(58.dp)) {
                             Text("Administrar INDICACIONES", style = MaterialTheme.typography.titleMedium)
                         }
+                        Button(
+                            onClick = { page = "Tema" },
+                            modifier = Modifier.fillMaxWidth().height(58.dp)
+                        ) {
+                            Text("Tema", style = MaterialTheme.typography.titleMedium)
+                        }
                         OutlinedButton(onClick = { page = "Más" }, modifier = Modifier.fillMaxWidth()) { Text("Volver") }
+                    }
+
+                    "Tema" -> {
+                        Text("TEMA", style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            "Selecciona la apariencia de toda la aplicación.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        Card(Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = !darkTheme,
+                                    onClick = {
+                                        darkTheme = false
+                                        themePreferences.edit().putBoolean("dark_theme", false).apply()
+                                    }
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text("Claro", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        "Mantener el diseño claro actual.",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                        }
+
+                        Card(Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = darkTheme,
+                                    onClick = {
+                                        darkTheme = true
+                                        themePreferences.edit().putBoolean("dark_theme", true).apply()
+                                    }
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text("Oscuro", fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        "Usar fondos oscuros y texto claro en toda la aplicación.",
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = { page = "Administración" },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Volver a Administración")
+                        }
                     }
 
                     "CALL" -> {
@@ -1535,7 +1618,7 @@ fun YummiApp(database: AppDatabase) {
                                             openAccounts.any {
                                                 it.source == "CALL" && it.tableNumber == number
                                             }
-                                        ) Color(0xFFC62828) else Color(0xFF176B52)
+                                        ) Color(0xFFC62828) else MaterialTheme.colorScheme.primary
                                     ),
                                     onClick = {
                                         selectedTable = number
@@ -1576,7 +1659,7 @@ fun YummiApp(database: AppDatabase) {
                                             openAccounts.any {
                                                 it.source == "TOGO" && it.tableNumber == number
                                             }
-                                        ) Color(0xFFC62828) else Color(0xFF176B52)
+                                        ) Color(0xFFC62828) else MaterialTheme.colorScheme.primary
                                     ),
                                     onClick = {
                                         selectedTable = number
