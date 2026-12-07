@@ -2,6 +2,8 @@
 package com.yummi.hibachisushi
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -798,6 +800,7 @@ data class ChosenExtra(
     val quantity: Int
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProductModifierDialog(
     productName: String,
@@ -916,25 +919,39 @@ fun ProductModifierDialog(
                         style = MaterialTheme.typography.titleMedium
                     )
 
-                    activeInstructions.forEach { item ->
-                        val checked = item.text in selectedInstructions
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        activeInstructions.forEach { item ->
+                            val checked = item.text in selectedInstructions
 
-                        Row(Modifier.fillMaxWidth()) {
-                            Checkbox(
-                                checked = checked,
-                                onCheckedChange = {
-                                    if (it) {
-                                        selectedInstructions.add(item.text)
-                                    } else {
+                            if (checked) {
+                                Button(
+                                    onClick = {
                                         selectedInstructions.remove(item.text)
-                                    }
+                                    },
+                                    contentPadding = PaddingValues(
+                                        horizontal = 14.dp,
+                                        vertical = 8.dp
+                                    )
+                                ) {
+                                    Text(item.text)
                                 }
-                            )
-
-                            Text(
-                                item.text,
-                                modifier = Modifier.padding(top = 12.dp)
-                            )
+                            } else {
+                                OutlinedButton(
+                                    onClick = {
+                                        selectedInstructions.add(item.text)
+                                    },
+                                    contentPadding = PaddingValues(
+                                        horizontal = 14.dp,
+                                        vertical = 8.dp
+                                    )
+                                ) {
+                                    Text(item.text)
+                                }
+                            }
                         }
                     }
                 }
