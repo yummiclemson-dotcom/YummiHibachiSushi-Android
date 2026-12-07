@@ -38,6 +38,7 @@ import com.yummi.hibachisushi.data.OrderLineEntity
 import com.yummi.hibachisushi.data.MIGRATION_1_2
 import com.yummi.hibachisushi.data.MIGRATION_2_3
 import com.yummi.hibachisushi.data.MIGRATION_3_4
+import com.yummi.hibachisushi.data.MIGRATION_4_5
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -67,7 +68,7 @@ class MainActivity : ComponentActivity() {
             applicationContext,
             AppDatabase::class.java,
             "yumi-local.db"
-        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4).build()
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5).build()
 
         setContent { YummiApp(database) }
     }
@@ -2120,7 +2121,17 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
                             product.name.equals(line.productName, ignoreCase = true)
                 }
     }
-    if (kitchenLines.isEmpty()) return "NO HAY PRODUCTOS PARA COCINA EN ESTA CUENTA.\n"
+    val drinkCount = lines.filter { line ->
+        line.menu.equals("HIBACHI", ignoreCase = true) &&
+                YummiCatalog.hibachi.any { product ->
+                    product.category.equals("Beverages", ignoreCase = true) &&
+                            product.name.equals(line.productName, ignoreCase = true)
+                }
+    }.sumOf { it.quantity }
+
+    if (kitchenLines.isEmpty() && drinkCount == 0) {
+        return "NO HAY PRODUCTOS PARA COCINA EN ESTA CUENTA.\n"
+    }
 
     val output = StringBuilder()
     fun rule() { output.append("\n-------------------------------\n") }
@@ -2182,7 +2193,7 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
         val freeComment = line.instructions.substringAfter(FREE_COMMENT_MARKER, "").trim()
 
         if (quickInstructions.isNotEmpty()) {
-            output.append("INDICACIONES:\n")
+            output.append("Indications:\n")
             quickInstructions.forEach { output.append("  - ${it.uppercase(Locale.US)}\n") }
         }
         if (specialInstructions.isNotEmpty() || freeComment.isNotBlank()) {
@@ -2194,6 +2205,9 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
     rule()
     if (account.source == "CALL" && !account.customerName.isNullOrBlank()) {
         output.append("\nCUSTOMER: ${account.customerName.uppercase(Locale.US)}\n")
+    }
+    if (drinkCount > 0) {
+        output.append("\n$drinkCount ${if (drinkCount == 1) "Drink" else "Drinks"}\n")
     }
     output.append("\n*** END OF ORDER ***\n")
     return output.toString()
