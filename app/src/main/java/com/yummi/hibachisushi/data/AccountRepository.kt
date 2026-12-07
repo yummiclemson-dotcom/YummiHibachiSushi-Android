@@ -76,6 +76,15 @@ class AccountRepository(private val db: AppDatabase) {
         dao.updateLineInstructions(lineId, instructions)
     }
 
+    suspend fun updateLineCustomization(
+        lineId: String,
+        modifiersJson: String,
+        instructions: String,
+        unitPriceCents: Int
+    ) {
+        dao.updateLineCustomization(lineId, modifiersJson, instructions, unitPriceCents)
+    }
+
     suspend fun groupSushiLines(lineIds: List<String>) {
         require(lineIds.size >= 2) { "Selecciona al menos dos Sushi consecutivos." }
         dao.setSushiGroup(lineIds, UUID.randomUUID().toString())
