@@ -2167,9 +2167,10 @@ fun YummiApp(database: AppDatabase) {
             specialEnabled = specialInstructionsEnabled,
             initialModifiersJson = modifierEditLine?.modifiersJson ?: "[]",
             initialInstructionsText = modifierEditLine?.instructions?.substringBefore(FREE_COMMENT_MARKER) ?: "",
+            initialFreeComment = modifierEditLine?.instructions?.let { freeComment(it) } ?: "",
             onDismiss = { modifierProduct = null; modifierAddJunto = false; modifierEditLine = null },
 
-            onAdd = { extras, notes ->
+            onAdd = { extras, notes, comment ->
                 val baseCents = (product.price * 100).roundToInt()
                 val extrasCents = extras.sumOf {
                     it.option.unitPriceCents * it.quantity
@@ -2182,9 +2183,7 @@ fun YummiApp(database: AppDatabase) {
                             notes.takeIf { it.isNotBlank() }
                         ).joinToString("\n")
 
-                        val savedInstructions = if (modifierEditLine != null) {
-                            mergeFreeComment(finalNotes, freeComment(modifierEditLine!!.instructions))
-                        } else finalNotes
+                        val savedInstructions = mergeFreeComment(finalNotes, comment)
 
                         if (modifierEditLine != null) {
                             repository.updateLineCustomization(
@@ -2201,7 +2200,7 @@ fun YummiApp(database: AppDatabase) {
                                 pendingAddQuantity,
                                 baseCents + extrasCents,
                                 extrasToJson(extras),
-                                finalNotes
+                                savedInstructions
                             )
                         }
 
