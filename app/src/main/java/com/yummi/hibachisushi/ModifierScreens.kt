@@ -825,7 +825,7 @@ fun ProductModifierDialog(
     }
 
     val parsedInstructions = remember(initialInstructionsText) {
-        initialInstructionsText.split(';').map { it.trim() }.filter { it.isNotBlank() }
+        initialInstructionsText.replace('\n', ';').split(';').map { it.trim() }.filter { it.isNotBlank() }
     }
     val selectedInstructions = remember(initialInstructionsText) {
         mutableStateListOf<String>().apply {
