@@ -351,6 +351,7 @@ fun YummiApp(database: AppDatabase) {
     var selectedItemQuantity by remember { mutableIntStateOf(1) }
     var pendingAddQuantity by remember { mutableIntStateOf(1) }
     var modifierProduct by remember { mutableStateOf<CatalogProduct?>(null) }
+    var modifierEditLine by remember { mutableStateOf<OrderLineEntity?>(null) }
     var modifierOptions by remember { mutableStateOf(emptyList<com.yummi.hibachisushi.data.ModifierOptionEntity>()) }
     var modifierInstructions by remember { mutableStateOf(emptyList<com.yummi.hibachisushi.data.QuickInstructionEntity>()) }
     var specialInstructionsEnabled by remember { mutableStateOf(false) }
@@ -433,6 +434,44 @@ fun YummiApp(database: AppDatabase) {
         }
     }
 
+
+    fun requestEditOrderLine(line: OrderLineEntity) {
+        scope.launch {
+            try {
+                val item = database.catalogDao().getAllItems().firstOrNull {
+                    it.menu.equals(line.menu, true) && it.name.equals(line.productName, true)
+                }
+                val product = item?.let {
+                    CatalogProduct(it.category, it.code, it.name, it.priceCents / 100.0)
+                } ?: (if (line.menu.equals("SUSHI", true)) YummiCatalog.sushi else YummiCatalog.hibachi)
+                    .firstOrNull { it.name.equals(line.productName, true) }
+
+                if (product == null) {
+                    catalogMessage = "No se encontró el producto en el catálogo."
+                    return@launch
+                }
+
+                catalogMenu = line.menu
+                catalogCategory = product.category
+                pendingAddQuantity = line.quantity
+                modifierEditLine = line
+                modifierAddJunto = line.instructions.substringBefore(FREE_COMMENT_MARKER)
+                    .contains("Junto", ignoreCase = true)
+
+                val dao = database.modifierDao()
+                val assignment = dao.getAssignment(line.menu, line.productName)
+                    ?: dao.getCategoryAssignment(line.menu, "@CATEGORY:" + product.category)
+                val group = assignment?.let { dao.getGroup(it.groupId) }
+                modifierOptions = if (group != null && group.enabled) dao.observeOptions(group.id).first() else emptyList()
+                modifierInstructions = if (group != null && group.enabled) dao.observeInstructions(group.id).first() else emptyList()
+                specialInstructionsEnabled = group?.specialInstructionsEnabled == true
+                modifierProduct = product
+            } catch (error: Exception) {
+                catalogMessage = error.localizedMessage ?: "No se pudo abrir la personalización."
+                modifierEditLine = null
+            }
+        }
+    }
 
     val accountLines by produceState(
         initialValue = emptyList<OrderLineEntity>(),
@@ -653,6 +692,7 @@ fun YummiApp(database: AppDatabase) {
                                             onDecrement = { scope.launch { repository.decrementLine(line.id) } },
                                             onIncrement = { scope.launch { repository.incrementLine(line.id) } },
                                             onSaveComment = { comment -> scope.launch { repository.updateLineInstructions(line.id, mergeFreeComment(line.instructions, comment)) } },
+                                            onEdit = { requestEditOrderLine(line) },
                                             selectableSushi = line.menu.equals("SUSHI", true),
                                             selected = line.id in selectedSushiLineIds,
                                             onSelectionChange = { checked -> selectedSushiLineIds = if (checked) selectedSushiLineIds + line.id else selectedSushiLineIds - line.id }
@@ -2042,7 +2082,9 @@ fun YummiApp(database: AppDatabase) {
             options = modifierOptions,
             quickInstructions = modifierInstructions,
             specialEnabled = specialInstructionsEnabled,
-            onDismiss = { modifierProduct = null; modifierAddJunto = false },
+            initialModifiersJson = modifierEditLine?.modifiersJson ?: "[]",
+            initialInstructionsText = modifierEditLine?.instructions?.substringBefore(FREE_COMMENT_MARKER) ?: "",
+            onDismiss = { modifierProduct = null; modifierAddJunto = false; modifierEditLine = null },
 
             onAdd = { extras, notes ->
                 val baseCents = (product.price * 100).roundToInt()
@@ -2057,15 +2099,28 @@ fun YummiApp(database: AppDatabase) {
                             notes.takeIf { it.isNotBlank() }
                         ).joinToString("\n")
 
-                        repository.addLine(
-                            currentAccount!!.id,
-                            catalogMenu,
-                            product.name,
-                            pendingAddQuantity,
-                            baseCents + extrasCents,
-                            extrasToJson(extras),
-                            finalNotes
-                        )
+                        val savedInstructions = if (modifierEditLine != null) {
+                            mergeFreeComment(finalNotes, freeComment(modifierEditLine!!.instructions))
+                        } else finalNotes
+
+                        if (modifierEditLine != null) {
+                            repository.updateLineCustomization(
+                                modifierEditLine!!.id,
+                                extrasToJson(extras),
+                                savedInstructions,
+                                baseCents + extrasCents
+                            )
+                        } else {
+                            repository.addLine(
+                                currentAccount!!.id,
+                                catalogMenu,
+                                product.name,
+                                pendingAddQuantity,
+                                baseCents + extrasCents,
+                                extrasToJson(extras),
+                                finalNotes
+                            )
+                        }
 
                         catalogMessage = if (modifierAddJunto) {
                             "Agregado: ${displayCatalogProductName(product, catalogMenu)} · Junto · Cantidad: $pendingAddQuantity"
@@ -2083,6 +2138,7 @@ fun YummiApp(database: AppDatabase) {
 
                     modifierProduct = null
                     modifierAddJunto = false
+                    modifierEditLine = null
                 }
             }
 
