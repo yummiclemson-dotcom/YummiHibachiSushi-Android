@@ -58,6 +58,8 @@ interface AccountDao {
     suspend fun deleteLine(lineId: String)
     @Query("UPDATE order_lines SET instructions = :instructions WHERE id = :lineId")
     suspend fun updateLineInstructions(lineId: String, instructions: String)
+    @Query("UPDATE order_lines SET modifiersJson = :modifiersJson, instructions = :instructions, unitPriceCents = :unitPriceCents WHERE id = :lineId")
+    suspend fun updateLineCustomization(lineId: String, modifiersJson: String, instructions: String, unitPriceCents: Int)
     @Query("UPDATE order_lines SET sushiGroupId = :groupId WHERE id IN (:lineIds)")
     suspend fun setSushiGroup(lineIds: List<String>, groupId: String?)
     @Transaction
