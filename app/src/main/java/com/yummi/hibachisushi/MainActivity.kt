@@ -2122,7 +2122,9 @@ fun YummiApp(database: AppDatabase) {
                             )
                         }
 
-                        catalogMessage = if (modifierAddJunto) {
+                        catalogMessage = if (modifierEditLine != null) {
+                            "Personalización actualizada: ${displayCatalogProductName(product, catalogMenu)}"
+                        } else if (modifierAddJunto) {
                             "Agregado: ${displayCatalogProductName(product, catalogMenu)} · Junto · Cantidad: $pendingAddQuantity"
                         } else {
                             "Agregado: ${displayCatalogProductName(product, catalogMenu)} · Cantidad: $pendingAddQuantity"
