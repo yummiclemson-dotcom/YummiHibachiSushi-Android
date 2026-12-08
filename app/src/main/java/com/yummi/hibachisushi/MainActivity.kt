@@ -804,7 +804,7 @@ fun YummiApp(database: AppDatabase) {
                             }
                             Text("Cuenta · ${when (account.source) { "TABLE" -> "Mesa"; "CALL" -> "CALL"; "TOGO" -> "ToGo"; else -> "Cuenta" }} ${account.tableNumber}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             LazyVerticalGrid(
-                                columns = GridCells.Fixed(4),
+                                columns = GridCells.Fixed(if (catalogMenu == "HIBACHI") 3 else 4),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -837,15 +837,18 @@ fun YummiApp(database: AppDatabase) {
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     val productFontSize = when {
-                                                        maxWidth < 65.dp -> 9.sp
-                                                        maxWidth < 80.dp -> 10.sp
-                                                        else -> 11.sp
+                                                        catalogMenu == "SUSHI" && maxWidth < 65.dp -> 11.sp
+                                                        catalogMenu == "SUSHI" && maxWidth < 80.dp -> 12.sp
+                                                        catalogMenu == "SUSHI" -> 13.sp
+                                                        maxWidth < 80.dp -> 13.sp
+                                                        else -> 15.sp
                                                     }
 
                                                     Text(
                                                         text = productTitle,
                                                         fontSize = productFontSize,
-                                                        lineHeight = 12.sp,
+                                                        fontWeight = if (catalogMenu == "HIBACHI") FontWeight.Bold else FontWeight.Normal,
+                                                        lineHeight = if (catalogMenu == "SUSHI") 15.sp else 17.sp,
                                                         textAlign = TextAlign.Center,
                                                         maxLines = 4,
                                                         overflow = TextOverflow.Ellipsis,
