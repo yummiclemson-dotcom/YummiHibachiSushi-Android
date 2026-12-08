@@ -2289,6 +2289,7 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
         val continuesManualGroup = previous != null && line.sushiGroupId != null && line.sushiGroupId == previous.sushiGroupId
         if (!continuesJuntoGroup && !continuesManualGroup) rule()
         output.append("\n${line.quantity} x ${displayOrderProductName(line).uppercase(Locale.US)}\n")
+        if (line.sushiGroupId != null) output.append("  JUNTO\n")
         val extras = runCatching {
             org.json.JSONArray(line.modifiersJson).let { array ->
                 (0 until array.length()).mapNotNull { index ->
@@ -2503,7 +2504,7 @@ private fun OrderLineRow(
                 if (selectableSushi) Checkbox(checked = selected, onCheckedChange = onSelectionChange)
                 Column(Modifier.weight(1f)) {
                     Text("${line.quantity} × ${displayOrderProductName(line)}", fontWeight = FontWeight.SemiBold)
-                    if (line.sushiGroupId != null) Text("SUSHI AGRUPADO", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    if (line.sushiGroupId != null) Text("Junto", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = onDecrement, modifier = Modifier.size(34.dp), contentPadding = PaddingValues(0.dp), shape = RoundedCornerShape(9.dp)) { Text("−", fontSize = 19.sp, fontWeight = FontWeight.Bold) }
