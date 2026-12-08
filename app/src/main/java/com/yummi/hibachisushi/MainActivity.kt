@@ -531,7 +531,8 @@ fun YummiApp(database: AppDatabase) {
             }
         ) { padding ->
             Column(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 10.dp),
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 10.dp)
+                    .then(if (page == "Impresoras") Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
 
@@ -804,7 +805,7 @@ fun YummiApp(database: AppDatabase) {
                             }
                             Text("Cuenta · ${when (account.source) { "TABLE" -> "Mesa"; "CALL" -> "CALL"; "TOGO" -> "ToGo"; else -> "Cuenta" }} ${account.tableNumber}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             LazyVerticalGrid(
-                                columns = GridCells.Fixed(4),
+                                columns = GridCells.Fixed(3),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -824,7 +825,7 @@ fun YummiApp(database: AppDatabase) {
                                             onClick = { requestAddProduct(product, false) },
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .height(92.dp),
+                                                .height(104.dp),
                                             contentPadding = PaddingValues(4.dp),
                                             shape = RoundedCornerShape(10.dp)
                                         ) {
@@ -837,15 +838,16 @@ fun YummiApp(database: AppDatabase) {
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     val productFontSize = when {
-                                                        maxWidth < 65.dp -> 9.sp
-                                                        maxWidth < 80.dp -> 10.sp
-                                                        else -> 11.sp
+                                                        maxWidth < 85.dp -> 11.sp
+                                                        maxWidth < 110.dp -> 12.sp
+                                                        else -> 13.sp
                                                     }
 
                                                     Text(
                                                         text = productTitle,
                                                         fontSize = productFontSize,
-                                                        lineHeight = 12.sp,
+                                                        lineHeight = 15.sp,
+                                                        fontWeight = FontWeight.Bold,
                                                         textAlign = TextAlign.Center,
                                                         maxLines = 4,
                                                         overflow = TextOverflow.Ellipsis,
@@ -858,7 +860,7 @@ fun YummiApp(database: AppDatabase) {
                                                 Text(
                                                     NumberFormat.getCurrencyInstance(Locale.US)
                                                         .format(product.price),
-                                                    fontSize = 10.sp,
+                                                    fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold
                                                 )
                                             }
