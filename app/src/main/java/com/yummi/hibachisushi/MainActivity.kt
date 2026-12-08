@@ -531,7 +531,8 @@ fun YummiApp(database: AppDatabase) {
             }
         ) { padding ->
             Column(
-                Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 10.dp),
+                Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 10.dp)
+                    .then(if (page == "Impresoras") Modifier.verticalScroll(rememberScrollState()) else Modifier),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
 
