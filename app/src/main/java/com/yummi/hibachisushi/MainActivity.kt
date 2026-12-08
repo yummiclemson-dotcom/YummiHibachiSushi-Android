@@ -867,18 +867,6 @@ fun YummiApp(database: AppDatabase) {
                                             }
                                         }
 
-                                        if (catalogMenu == "SUSHI") {
-                                            OutlinedButton(
-                                                onClick = { requestAddProduct(product, true) },
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(30.dp),
-                                                contentPadding = PaddingValues(0.dp),
-                                                shape = RoundedCornerShape(8.dp)
-                                            ) {
-                                                Text("Junto", fontSize = 9.sp)
-                                            }
-                                        }
                                     }
                                 }
                             }
