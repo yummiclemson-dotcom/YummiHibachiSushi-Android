@@ -805,7 +805,7 @@ fun YummiApp(database: AppDatabase) {
                             }
                             Text("Cuenta · ${when (account.source) { "TABLE" -> "Mesa"; "CALL" -> "CALL"; "TOGO" -> "ToGo"; else -> "Cuenta" }} ${account.tableNumber}", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             LazyVerticalGrid(
-                                columns = GridCells.Fixed(4),
+                                columns = GridCells.Fixed(if (catalogMenu == "HIBACHI") 3 else 4),
                                 modifier = Modifier.weight(1f).fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -838,15 +838,18 @@ fun YummiApp(database: AppDatabase) {
                                                     modifier = Modifier.fillMaxWidth()
                                                 ) {
                                                     val productFontSize = when {
-                                                        maxWidth < 65.dp -> 9.sp
-                                                        maxWidth < 80.dp -> 10.sp
-                                                        else -> 11.sp
+                                                        catalogMenu == "SUSHI" && maxWidth < 65.dp -> 11.sp
+                                                        catalogMenu == "SUSHI" && maxWidth < 80.dp -> 12.sp
+                                                        catalogMenu == "SUSHI" -> 13.sp
+                                                        maxWidth < 80.dp -> 13.sp
+                                                        else -> 15.sp
                                                     }
 
                                                     Text(
                                                         text = productTitle,
                                                         fontSize = productFontSize,
-                                                        lineHeight = 12.sp,
+                                                        fontWeight = if (catalogMenu == "HIBACHI") FontWeight.Bold else FontWeight.Normal,
+                                                        lineHeight = if (catalogMenu == "SUSHI") 15.sp else 17.sp,
                                                         textAlign = TextAlign.Center,
                                                         maxLines = 4,
                                                         overflow = TextOverflow.Ellipsis,
@@ -865,18 +868,6 @@ fun YummiApp(database: AppDatabase) {
                                             }
                                         }
 
-                                        if (catalogMenu == "SUSHI") {
-                                            OutlinedButton(
-                                                onClick = { requestAddProduct(product, true) },
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(30.dp),
-                                                contentPadding = PaddingValues(0.dp),
-                                                shape = RoundedCornerShape(8.dp)
-                                            ) {
-                                                Text("Junto", fontSize = 9.sp)
-                                            }
-                                        }
                                     }
                                 }
                             }
@@ -2299,6 +2290,7 @@ private fun buildKitchenOrderTicket(account: AccountEntity, lines: List<OrderLin
         val continuesManualGroup = previous != null && line.sushiGroupId != null && line.sushiGroupId == previous.sushiGroupId
         if (!continuesJuntoGroup && !continuesManualGroup) rule()
         output.append("\n${line.quantity} x ${displayOrderProductName(line).uppercase(Locale.US)}\n")
+        if (line.sushiGroupId != null) output.append("  JUNTO\n")
         val extras = runCatching {
             org.json.JSONArray(line.modifiersJson).let { array ->
                 (0 until array.length()).mapNotNull { index ->
@@ -2513,7 +2505,7 @@ private fun OrderLineRow(
                 if (selectableSushi) Checkbox(checked = selected, onCheckedChange = onSelectionChange)
                 Column(Modifier.weight(1f)) {
                     Text("${line.quantity} × ${displayOrderProductName(line)}", fontWeight = FontWeight.SemiBold)
-                    if (line.sushiGroupId != null) Text("SUSHI AGRUPADO", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    if (line.sushiGroupId != null) Text("Junto", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedButton(onClick = onDecrement, modifier = Modifier.size(34.dp), contentPadding = PaddingValues(0.dp), shape = RoundedCornerShape(9.dp)) { Text("−", fontSize = 19.sp, fontWeight = FontWeight.Bold) }
