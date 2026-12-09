@@ -2,6 +2,7 @@
 package com.yummi.hibachisushi
 import android.os.Bundle
 import android.content.Context
+import android.content.res.Configuration
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.webkit.WebView
@@ -25,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -752,16 +754,50 @@ fun YummiApp(database: AppDatabase) {
                                     price = item.priceCents / 100.0
                                 )
                             }
-                            LazyRow(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                items(categories) { category ->
-                                    FilterChip(
-                                        selected = catalogCategory == category,
-                                        onClick = { catalogCategory = category },
-                                        label = { Text(category) }
-                                    )
+                            val screenOrientation = LocalConfiguration.current.orientation
+                            if (screenOrientation == Configuration.ORIENTATION_PORTRAIT && categories.size > 1) {
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    categories.chunked(5).forEach { categoryRow ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                        ) {
+                                            categoryRow.forEach { category ->
+                                                FilterChip(
+                                                    selected = catalogCategory == category,
+                                                    onClick = { catalogCategory = category },
+                                                    modifier = Modifier.weight(1f),
+                                                    label = {
+                                                        Text(
+                                                            category,
+                                                            fontSize = 10.sp,
+                                                            maxLines = 1,
+                                                            overflow = TextOverflow.Ellipsis
+                                                        )
+                                                    }
+                                                )
+                                            }
+                                            repeat(5 - categoryRow.size) {
+                                                Spacer(Modifier.weight(1f))
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    items(categories) { category ->
+                                        FilterChip(
+                                            selected = catalogCategory == category,
+                                            onClick = { catalogCategory = category },
+                                            label = { Text(category) }
+                                        )
+                                    }
                                 }
                             }
 
