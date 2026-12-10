@@ -761,7 +761,7 @@ fun YummiApp(database: AppDatabase) {
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    categories.chunked(5).forEach { categoryRow ->
+                                    categories.chunked(4).forEach { categoryRow ->
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -774,17 +774,17 @@ fun YummiApp(database: AppDatabase) {
                                                     label = {
                                                         Text(
                                                             category,
-                                                            fontSize = 9.sp,
+                                                            fontSize = 8.5.sp,
                                                             lineHeight = 10.sp,
                                                             textAlign = TextAlign.Center,
                                                             maxLines = 2,
                                                             softWrap = true,
-                                                            overflow = TextOverflow.Clip
+                                                            overflow = TextOverflow.Ellipsis
                                                         )
                                                     }
                                                 )
                                             }
-                                            repeat(5 - categoryRow.size) {
+                                            repeat(4 - categoryRow.size) {
                                                 Spacer(Modifier.weight(1f))
                                             }
                                         }
