@@ -1737,76 +1737,93 @@ fun YummiApp(database: AppDatabase) {
                     }
                     else -> {
 
+                        val isPortrait =
+                            LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT
+
                         Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = if (isPortrait) {
+                                Arrangement.Center
+                            } else {
+                                Arrangement.Top
+                            }
+                        ) {
+                            Box(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                contentAlignment = Alignment.Center
                             ) {
-                                Box(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        "Panel Principal",
-                                        style = MaterialTheme.typography.headlineSmall
-                                    )
-                                }
+                                Text(
+                                    "Panel Principal",
+                                    style = MaterialTheme.typography.headlineSmall
+                                )
+                            }
 
-                                Spacer(Modifier.height(16.dp))
+                            Spacer(Modifier.height(16.dp))
 
-                                listOf(
-                                    "Mesas",
-                                    "CALL",
-                                    "ToGo",
-                                    "Administración",
-                                    "Impresoras"
-                                ).chunked(2).forEach { rowItems ->
+                            listOf(
+                                "Mesas",
+                                "CALL",
+                                "ToGo",
+                                "Administración",
+                                "Impresoras"
+                            ).chunked(2).forEach { rowItems ->
 
-                                    if (rowItems.size == 2) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            rowItems.forEach { label ->
-                                                Button(
-                                                    onClick = { page = label },
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .height(65.dp),
-                                                    shape = RoundedCornerShape(8.dp)
-                                                ) {
-                                                    Text(
-                                                        label,
-                                                        style = MaterialTheme.typography.titleMedium
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        Box(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            contentAlignment = Alignment.Center
-                                        ) {
+                                if (rowItems.size == 2) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        rowItems.forEach { label ->
                                             Button(
-                                                onClick = { page = rowItems[0] },
+                                                onClick = { page = label },
                                                 modifier = Modifier
-                                                    .fillMaxWidth(0.55f)
-                                                    .height(65.dp),
+                                                    .weight(1f)
+                                                    .height(78.dp),
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
                                                 Text(
-                                                    rowItems[0],
+                                                    label,
                                                     style = MaterialTheme.typography.titleMedium
                                                 )
                                             }
                                         }
                                     }
-
-                                    Spacer(Modifier.height(10.dp))
+                                } else {
+                                    Box(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Button(
+                                            onClick = { page = rowItems[0] },
+                                            modifier = Modifier
+                                                .fillMaxWidth(0.55f)
+                                                .height(78.dp),
+                                            shape = RoundedCornerShape(8.dp)
+                                        ) {
+                                            Text(
+                                                rowItems[0],
+                                                style = MaterialTheme.typography.titleMedium
+                                            )
+                                        }
+                                    }
                                 }
 
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(10.dp))
+                            }
 
-                            PoweredByChatGPT()
+                            Spacer(Modifier.height(8.dp))
+
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Box(modifier = Modifier.width(260.dp)) {
+                                    PoweredByChatGPT()
+                                }
+                            }
                         }
                     }
                 }
