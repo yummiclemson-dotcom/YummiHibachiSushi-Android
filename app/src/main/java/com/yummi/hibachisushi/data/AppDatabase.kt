@@ -96,10 +96,26 @@ interface CatalogDao {
 
     @Query("UPDATE catalog_items SET enabled = 0 WHERE id = :id")
     suspend fun disableItem(id: String)
+
+    @Query("DELETE FROM catalog_items")
+    suspend fun deleteAll()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(items: List<CatalogItemEntity>)
+
+    @Transaction
+    suspend fun replaceAll(items: List<CatalogItemEntity>) {
+        deleteAll()
+        insertAll(items)
+    }
 }
 @Dao
 interface ModifierDao {
     @Query("SELECT * FROM modifier_groups ORDER BY name") fun observeGroups(): Flow<List<ModifierGroupEntity>>
+    @Query("SELECT * FROM modifier_groups") suspend fun getAllGroups(): List<ModifierGroupEntity>
+    @Query("SELECT * FROM modifier_options") suspend fun getAllOptions(): List<ModifierOptionEntity>
+    @Query("SELECT * FROM product_modifier_assignments") suspend fun getAllAssignments(): List<ProductModifierAssignmentEntity>
+    @Query("SELECT * FROM quick_instructions") suspend fun getAllInstructions(): List<QuickInstructionEntity>
     @Query("SELECT * FROM modifier_groups WHERE id=:id LIMIT 1") suspend fun getGroup(id: String): ModifierGroupEntity?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun saveGroup(group: ModifierGroupEntity)
     @Query("SELECT * FROM modifier_options WHERE groupId=:groupId ORDER BY name") fun observeOptions(groupId: String): Flow<List<ModifierOptionEntity>>
@@ -116,6 +132,37 @@ interface ModifierDao {
     @Query("DELETE FROM quick_instructions WHERE id=:id") suspend fun deleteInstruction(id: String)
     @Query("UPDATE quick_instructions SET sortOrder = :sortOrder WHERE id = :id")
     suspend fun updateInstructionSortOrder(id: String, sortOrder: Int)
+
+    @Query("DELETE FROM quick_instructions") suspend fun deleteAllInstructions()
+    @Query("DELETE FROM product_modifier_assignments") suspend fun deleteAllAssignments()
+    @Query("DELETE FROM modifier_options") suspend fun deleteAllOptions()
+    @Query("DELETE FROM modifier_groups") suspend fun deleteAllGroups()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertGroups(items: List<ModifierGroupEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertOptions(items: List<ModifierOptionEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAssignments(items: List<ProductModifierAssignmentEntity>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertInstructions(items: List<QuickInstructionEntity>)
+
+    @Transaction
+    suspend fun replaceConfiguration(
+        groups: List<ModifierGroupEntity>,
+        options: List<ModifierOptionEntity>,
+        assignments: List<ProductModifierAssignmentEntity>,
+        instructions: List<QuickInstructionEntity>
+    ) {
+        deleteAllInstructions()
+        deleteAllAssignments()
+        deleteAllOptions()
+        deleteAllGroups()
+        if (groups.isNotEmpty()) insertGroups(groups)
+        if (options.isNotEmpty()) insertOptions(options)
+        if (assignments.isNotEmpty()) insertAssignments(assignments)
+        if (instructions.isNotEmpty()) insertInstructions(instructions)
+    }
 }
 
 val MIGRATION_1_2 = object : Migration(1, 2) {
