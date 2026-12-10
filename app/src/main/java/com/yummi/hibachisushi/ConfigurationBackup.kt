@@ -66,16 +66,23 @@ private object ConfigurationBackup {
         val options = root.getJSONArray("modifierOptions").toObjects { it.toModifierOption() }
         val assignments = root.getJSONArray("assignments").toObjects { it.toAssignment() }
         val instructions = root.getJSONArray("quickInstructions").toObjects { it.toQuickInstruction() }
+        val printerPreferences = root.getJSONObject("printerPreferences")
+        val appPreferences = root.getJSONObject("appPreferences")
 
         require(catalog.isNotEmpty()) { "El respaldo no contiene catálogo." }
+        require(catalog.all { it.menu == "HIBACHI" || it.menu == "SUSHI" }) { "El respaldo contiene un menú desconocido." }
+        require(groups.map { it.id }.distinct().size == groups.size) { "Hay grupos duplicados en el respaldo." }
+        require(options.map { it.id }.distinct().size == options.size) { "Hay extras duplicados en el respaldo." }
+        require(assignments.map { it.id }.distinct().size == assignments.size) { "Hay asignaciones duplicadas en el respaldo." }
+        require(instructions.map { it.id }.distinct().size == instructions.size) { "Hay indicaciones duplicadas en el respaldo." }
 
         database.withTransaction {
             database.catalogDao().replaceAll(catalog)
             database.modifierDao().replaceConfiguration(groups, options, assignments, instructions)
         }
 
-        restorePreferences(context.getSharedPreferences("yummi_printer_settings", Context.MODE_PRIVATE), root.getJSONObject("printerPreferences"))
-        restorePreferences(context.getSharedPreferences("yummi_app_settings", Context.MODE_PRIVATE), root.getJSONObject("appPreferences"))
+        restorePreferences(context.getSharedPreferences("yummi_printer_settings", Context.MODE_PRIVATE), printerPreferences)
+        restorePreferences(context.getSharedPreferences("yummi_app_settings", Context.MODE_PRIVATE), appPreferences)
     }
 
     private fun preferencesToJson(preferences: android.content.SharedPreferences) = JSONObject().apply {
@@ -129,6 +136,7 @@ fun ConfigurationBackupScreen(database: AppDatabase, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("Guarda la configuración para transferirla a otra tablet.") }
     var busy by remember { mutableStateOf(false) }
+    var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
 
     val createBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json")
@@ -145,15 +153,32 @@ fun ConfigurationBackupScreen(database: AppDatabase, onBack: () -> Unit) {
 
     val openBackup = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        if (uri != null) scope.launch {
-            busy = true
-            message = "Validando y restaurando configuración..."
-            runCatching { ConfigurationBackup.restore(context, database, uri) }
-                .onSuccess { message = "Configuración restaurada. Cierra y vuelve a abrir la aplicación para actualizar todas las pantallas." }
-                .onFailure { message = "No se restauró nada: ${it.localizedMessage ?: "Archivo inválido"}" }
-            busy = false
-        }
+    ) { uri -> pendingRestoreUri = uri }
+
+    pendingRestoreUri?.let { uri ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingRestoreUri = null },
+            title = { Text("¿Restaurar configuración?") },
+            text = { Text("Se reemplazarán el catálogo, extras, indicaciones y preferencias actuales. Las cuentas y órdenes permanecerán intactas. ¿Deseas continuar?") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        pendingRestoreUri = null
+                        scope.launch {
+                            busy = true
+                            message = "Validando y restaurando configuración..."
+                            runCatching { ConfigurationBackup.restore(context, database, uri) }
+                                .onSuccess { message = "Configuración restaurada. Cierra y vuelve a abrir la aplicación para actualizar todas las pantallas." }
+                                .onFailure { message = "No se restauró la configuración: ${it.localizedMessage ?: "Archivo inválido"}" }
+                            busy = false
+                        }
+                    }
+                ) { Text("Restaurar") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { pendingRestoreUri = null }) { Text("Cancelar") }
+            }
+        )
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
