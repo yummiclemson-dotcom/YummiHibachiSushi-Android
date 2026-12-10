@@ -761,7 +761,7 @@ fun YummiApp(database: AppDatabase) {
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    categories.chunked(4).forEach { categoryRow ->
+                                    categories.chunked(5).forEach { categoryRow ->
                                         Row(
                                             modifier = Modifier.fillMaxWidth(),
                                             horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -774,17 +774,17 @@ fun YummiApp(database: AppDatabase) {
                                                     label = {
                                                         Text(
                                                             category,
-                                                            fontSize = 8.5.sp,
-                                                            lineHeight = 10.sp,
+                                                            fontSize = 7.sp,
+                                                            lineHeight = 8.sp,
                                                             textAlign = TextAlign.Center,
-                                                            maxLines = 2,
-                                                            softWrap = true,
-                                                            overflow = TextOverflow.Ellipsis
+                                                            maxLines = 1,
+                                                            softWrap = false,
+                                                            overflow = TextOverflow.Clip
                                                         )
                                                     }
                                                 )
                                             }
-                                            repeat(4 - categoryRow.size) {
+                                            repeat(5 - categoryRow.size) {
                                                 Spacer(Modifier.weight(1f))
                                             }
                                         }
