@@ -1739,6 +1739,7 @@ fun YummiApp(database: AppDatabase) {
                                         "Modificadores" -> page = "Modificadores"
                                         "Administración" -> page = "Administración"
                                         "Impresoras" -> page = "Impresoras"
+                                        "Copias de seguridad" -> page = "Copias de seguridad"
                                     }
                                 },
                                 modifier = Modifier.fillMaxWidth()
