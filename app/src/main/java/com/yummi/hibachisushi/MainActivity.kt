@@ -755,7 +755,9 @@ fun YummiApp(database: AppDatabase) {
                                     price = item.priceCents / 100.0
                                 )
                             }
-                            val screenOrientation = LocalConfiguration.current.orientation
+                            val screenConfiguration = LocalConfiguration.current
+                            val screenOrientation = screenConfiguration.orientation
+                            val categoryFontSize = if (screenConfiguration.screenWidthDp >= 500) 12.sp else 7.sp
                             if (screenOrientation == Configuration.ORIENTATION_PORTRAIT && categories.size > 1) {
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
@@ -774,11 +776,11 @@ fun YummiApp(database: AppDatabase) {
                                                     label = {
                                                         Text(
                                                             category,
-                                                            fontSize = 7.sp,
-                                                            lineHeight = 8.sp,
+                                                            fontSize = categoryFontSize,
+                                                            lineHeight = if (categoryFontSize.value >= 12f) 14.sp else 8.sp,
                                                             textAlign = TextAlign.Center,
-                                                            maxLines = 1,
-                                                            softWrap = false,
+                                                            maxLines = if (categoryFontSize.value >= 12f) 2 else 1,
+                                                            softWrap = categoryFontSize.value >= 12f,
                                                             overflow = TextOverflow.Clip
                                                         )
                                                     }
