@@ -1566,7 +1566,19 @@ fun YummiApp(database: AppDatabase) {
                         ) {
                             Text("Tema", style = MaterialTheme.typography.titleMedium)
                         }
+                        Button(
+                            onClick = { page = "Copias de seguridad" },
+                            modifier = Modifier.fillMaxWidth().height(58.dp)
+                        ) {
+                            Text("Copias de seguridad", style = MaterialTheme.typography.titleMedium)
+                        }
                         OutlinedButton(onClick = { page = "Más" }, modifier = Modifier.fillMaxWidth()) { Text("Volver") }
+                    }
+
+                    "Copias de seguridad" -> {
+                        ConfigurationBackupScreen(database) {
+                            page = "Administración"
+                        }
                     }
 
                     "Tema" -> {
