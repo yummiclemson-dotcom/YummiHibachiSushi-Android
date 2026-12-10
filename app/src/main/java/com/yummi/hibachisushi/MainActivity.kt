@@ -774,9 +774,12 @@ fun YummiApp(database: AppDatabase) {
                                                     label = {
                                                         Text(
                                                             category,
-                                                            fontSize = 10.sp,
-                                                            maxLines = 1,
-                                                            overflow = TextOverflow.Ellipsis
+                                                            fontSize = 9.sp,
+                                                            lineHeight = 10.sp,
+                                                            textAlign = TextAlign.Center,
+                                                            maxLines = 2,
+                                                            softWrap = true,
+                                                            overflow = TextOverflow.Clip
                                                         )
                                                     }
                                                 )
@@ -1780,8 +1783,8 @@ fun YummiApp(database: AppDatabase) {
                                 "Mesas",
                                 "CALL",
                                 "ToGo",
-                                "Administración",
-                                "Impresoras"
+                                "Impresoras",
+                                "Administración"
                             ).chunked(2).forEach { rowItems ->
 
                                 if (rowItems.size == 2) {
@@ -1797,10 +1800,17 @@ fun YummiApp(database: AppDatabase) {
                                                     .height(78.dp),
                                                 shape = RoundedCornerShape(8.dp)
                                             ) {
-                                                Text(
-                                                    label,
-                                                    style = MaterialTheme.typography.titleMedium
-                                                )
+                                                BoxWithConstraints {
+                                                    val buttonFontSize = if (maxWidth < 150.dp) 13.sp else 16.sp
+                                                    Text(
+                                                        label,
+                                                        fontSize = buttonFontSize,
+                                                        maxLines = 1,
+                                                        softWrap = false,
+                                                        overflow = TextOverflow.Clip,
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -1812,13 +1822,16 @@ fun YummiApp(database: AppDatabase) {
                                         Button(
                                             onClick = { page = rowItems[0] },
                                             modifier = Modifier
-                                                .fillMaxWidth(0.55f)
+                                                .fillMaxWidth()
                                                 .height(78.dp),
                                             shape = RoundedCornerShape(8.dp)
                                         ) {
                                             Text(
                                                 rowItems[0],
-                                                style = MaterialTheme.typography.titleMedium
+                                                fontSize = 16.sp,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                textAlign = TextAlign.Center
                                             )
                                         }
                                     }
