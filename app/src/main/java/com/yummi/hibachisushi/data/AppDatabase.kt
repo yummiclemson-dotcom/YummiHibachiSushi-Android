@@ -64,8 +64,14 @@ interface AccountDao {
     suspend fun setSushiGroup(lineIds: List<String>, groupId: String?)
     @Transaction
     suspend fun saveOrIncrementPendingLine(line: OrderLineEntity) {
-        val existing = findMatchingPendingLine(line.accountId, line.menu, line.productName, line.unitPriceCents, line.modifiersJson, line.instructions)
-        if (existing == null) saveLine(line) else incrementLineQuantity(existing.id, line.quantity)
+        if (line.menu == "SUSHI") {
+            // Sushi: cada agregado permanece como una línea independiente.
+            saveLine(line)
+        } else {
+            // Hibachi y demás menús conservan el agrupamiento actual.
+            val existing = findMatchingPendingLine(line.accountId, line.menu, line.productName, line.unitPriceCents, line.modifiersJson, line.instructions)
+            if (existing == null) saveLine(line) else incrementLineQuantity(existing.id, line.quantity)
+        }
     }
     @Query("UPDATE order_lines SET kitchenState = :state WHERE id = :lineId") suspend fun setLineState(lineId: String, state: String)
     @Query("SELECT * FROM kitchen_jobs WHERE state IN ('QUEUED','RETRY','UNCERTAIN') ORDER BY createdAt") fun observePendingKitchenJobs(): Flow<List<KitchenJobEntity>>
